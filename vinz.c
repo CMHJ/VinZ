@@ -43,7 +43,7 @@ const char* style_names_3d[NUM_STYLES_3D] = {
 };
 
 void print_help(const char* prog_name) {
-    printf("Vinz - A high-detail terminal art renderer\n\n");
+    printf("VinZ - A high-detail terminal art renderer\n\n");
     printf("Usage: %s [OPTIONS]\n", prog_name);
     printf("Options:\n");
     printf("  -s, --speed <float>     Animation speed multiplier (default: 1.0)\n");
