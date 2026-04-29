@@ -131,12 +131,12 @@ float map_3d(vec3 p, int style, float t) {
         p = rot_z(p, sinf(p.z * 0.2f + t) * 1.5f);
         float d_xy = sqrtf(p.x*p.x + p.y*p.y) - 2.5f;
         float blocks = sinf(atan2f(p.y, p.x)*6.0f) * sinf(p.z*2.0f) * 0.4f;
-        return -d_xy + fmaxf(0.0f, blocks); 
+        return -d_xy + fmaxf(0.0f, blocks);
     } else if (style == 2) {
         p.z += t * 0.5f;
         p = rot_z(p, t*0.3f);
-        vec3 q = {p.x - floorf(p.x/3.0f)*3.0f - 1.5f, 
-                  p.y - floorf(p.y/3.0f)*3.0f - 1.5f, 
+        vec3 q = {p.x - floorf(p.x/3.0f)*3.0f - 1.5f,
+                  p.y - floorf(p.y/3.0f)*3.0f - 1.5f,
                   p.z - floorf(p.z/3.0f)*3.0f - 1.5f};
         vec3 d = {fabsf(q.x) - 0.5f, fabsf(q.y) - 0.5f, fabsf(q.z) - 0.5f};
         float cubes = fminf(fmaxf(d.x, fmaxf(d.y, d.z)), 0.0f) + v3_len((vec3){fmaxf(d.x,0.0f), fmaxf(d.y,0.0f), fmaxf(d.z,0.0f)});
@@ -146,15 +146,15 @@ float map_3d(vec3 p, int style, float t) {
         p.z -= t * 2.0f;
         float wave_bottom = sinf(p.x*1.5f + t)*0.5f + cosf(p.z*1.2f + t)*0.5f;
         float wave_top = sinf(p.x*1.3f - t)*0.5f + cosf(p.z*1.4f - t)*0.5f;
-        
+
         vec3 q_bottom = {p.x - floorf(p.x) - 0.5f, p.y + 2.5f - wave_bottom, p.z - floorf(p.z) - 0.5f};
         vec3 d_bottom = {fabsf(q_bottom.x) - 0.4f, fabsf(q_bottom.y) - 0.4f, fabsf(q_bottom.z) - 0.4f};
         float cubes_bottom = fminf(fmaxf(d_bottom.x, fmaxf(d_bottom.y, d_bottom.z)), 0.0f) + v3_len((vec3){fmaxf(d_bottom.x,0.0f), fmaxf(d_bottom.y,0.0f), fmaxf(d_bottom.z,0.0f)});
-        
+
         vec3 q_top = {p.x - floorf(p.x) - 0.5f, p.y - 2.5f - wave_top, p.z - floorf(p.z) - 0.5f};
         vec3 d_top = {fabsf(q_top.x) - 0.4f, fabsf(q_top.y) - 0.4f, fabsf(q_top.z) - 0.4f};
         float cubes_top = fminf(fmaxf(d_top.x, fmaxf(d_top.y, d_top.z)), 0.0f) + v3_len((vec3){fmaxf(d_top.x,0.0f), fmaxf(d_top.y,0.0f), fmaxf(d_top.z,0.0f)});
-        
+
         return fminf(cubes_bottom, cubes_top);
     } else if (style == 4) {
         p = rot_x(p, t * 0.4f);
@@ -175,8 +175,8 @@ float map_3d(vec3 p, int style, float t) {
         return fminf(fminf(d1, d2), d3);
     } else if (style == 6) {
         p.x += t; p.y += t * 0.5f; p.z += t * 1.5f;
-        vec3 q = {p.x - floorf(p.x / 2.0f) * 2.0f - 1.0f, 
-                  p.y - floorf(p.y / 2.0f) * 2.0f - 1.0f, 
+        vec3 q = {p.x - floorf(p.x / 2.0f) * 2.0f - 1.0f,
+                  p.y - floorf(p.y / 2.0f) * 2.0f - 1.0f,
                   p.z - floorf(p.z / 2.0f) * 2.0f - 1.0f};
         return v3_len(q) - 0.4f;
     } else {
@@ -287,7 +287,7 @@ void get_pattern(int current_style, float u, float v, float t, float* out_x, flo
             break;
         }
         case 7: { // Hyperspace
-            float py = fabsf(v) + 0.05f; 
+            float py = fabsf(v) + 0.05f;
             float px = u / py;
             float pz = 1.0f / py;
             *out_x = px + t;
@@ -296,7 +296,7 @@ void get_pattern(int current_style, float u, float v, float t, float* out_x, flo
             float gy = fabsf(fract(*out_y) - 0.5f);
             float line = (gx < 0.1f || gy < 0.1f) ? 1.0f : 0.0f;
             float fog = fmaxf(0.0f, 1.0f - pz * 0.1f);
-            *out_x = line * fog * 2.0f; 
+            *out_x = line * fog * 2.0f;
             *out_y = line * fog * 2.0f;
             break;
         }
@@ -331,9 +331,9 @@ void render_pixel(int current_style, float u, float v, float t, int* r_out, int*
         if (current_style == 2) ro.z = -2.0f; // Cubescape
         if (current_style == 3) ro.z = -1.0f; // Bouncing Cubes
         if (current_style == 6) ro.z = -1.0f; // Grid
-        
+
         vec3 rd = v3_norm((vec3){u * 1.5f, v * 1.5f, 1.0f});
-        
+
         float total_d = 0.0f;
         vec3 p = ro;
         for(int i = 0; i < 64; i++) {
@@ -349,7 +349,7 @@ void render_pixel(int current_style, float u, float v, float t, int* r_out, int*
             float diff = fmaxf(v3_dot(n, light_dir), 0.0f);
             float ambient = 0.2f;
             float depth_darken = fmaxf(1.0f - (total_d / 20.0f), 0.0f);
-            
+
             float intensity = (diff * 0.8f + ambient) * depth_darken;
             x = intensity * 2.0f;
             y = intensity * 2.0f;
@@ -362,7 +362,7 @@ void render_pixel(int current_style, float u, float v, float t, int* r_out, int*
     } else {
         get_pattern(current_style, u, v, t, &x, &y, char_out);
     }
-    
+
     switch (palette) {
         case 0: r = 0.5f + 0.5f * sinf(x + t); g = 0.5f + 0.5f * sinf(y + t + 2.0f); b = 0.5f + 0.5f * sinf(x + y + t + 4.0f); break; // Cyberpunk
         case 1: r = 0.1f + 0.1f * sinf(x + t); g = 0.5f + 0.5f * sinf(y + t + 2.0f); b = 0.1f + 0.1f * sinf(x + y + t + 4.0f); break; // Matrix
@@ -392,7 +392,7 @@ void render_pixel(int current_style, float u, float v, float t, int* r_out, int*
         g *= intensity_mod;
         b *= intensity_mod;
     }
-    
+
     // Clamp before contrast
     r = fmaxf(0.0f, fminf(1.0f, r));
     g = fmaxf(0.0f, fminf(1.0f, g));
@@ -454,7 +454,7 @@ int main(int argc, char* argv[]) {
     while (running) {
         char c;
         int current_num_styles = mode_3d ? NUM_STYLES_3D : NUM_STYLES_2D;
-        
+
         while (read(STDIN_FILENO, &c, 1) == 1) {
             if (c == 'q' || c == 'Q' || c == 3) {
                 running = 0;
@@ -539,7 +539,7 @@ int main(int argc, char* argv[]) {
                     int r, g, b;
                     char c_out;
                     render_pixel(style, u1, va, (float)t, &r, &g, &b, &c_out);
-                    
+
                     buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos,
                         "\033[38;2;%d;%d;%dm%c", r, g, b, c_out ? c_out : ' ');
                 } else {
@@ -561,30 +561,30 @@ int main(int argc, char* argv[]) {
                 buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos, "\033[0m\n");
             }
         }
-        
+
         buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos, "\033[0m");
 
         // Render UI over the last line if visible
         if (ui_visible && rows > 0) {
             int current_num_styles = mode_3d ? NUM_STYLES_3D : NUM_STYLES_2D;
             const char* current_style_name = mode_3d ? style_names_3d[style] : style_names_2d[style];
-            
+
             buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos, "\033[%d;1H\033[48;5;236m\033[38;5;255m", rows);
-            
+
             if (mode_3d) {
-                buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos, 
-                    " [VinZ] \033[38;5;213;1m[T] 3D (NEW): ON \033[0m\033[48;5;236m\033[38;5;255m | Style: %02d/%02d - \033[38;5;208;1m%s\033[0m\033[48;5;236m\033[38;5;255m | Palette: %02d/%02d - \033[38;5;45;1m%s\033[0m\033[48;5;236m\033[38;5;255m | W/S: Style | A/D: Color | [H]ide | [Q]uit ", 
+                buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos,
+                    " [VinZ] \033[38;5;213;1m[T] 3D (NEW): ON \033[0m\033[48;5;236m\033[38;5;255m | Style: %02d/%02d - \033[38;5;208;1m%s\033[0m\033[48;5;236m\033[38;5;255m | Palette: %02d/%02d - \033[38;5;45;1m%s\033[0m\033[48;5;236m\033[38;5;255m | W/S: Style | A/D: Color | [H]ide | [Q]uit ",
                     style + 1, current_num_styles, current_style_name,
                     palette + 1, NUM_PALETTES, palette_names[palette]);
             } else {
-                buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos, 
-                    " [VinZ] \033[38;5;213;1m[T] 3D (NEW): OFF\033[0m\033[48;5;236m\033[38;5;255m | Style: %02d/%02d - \033[38;5;208;1m%s\033[0m\033[48;5;236m\033[38;5;255m | Palette: %02d/%02d - \033[38;5;45;1m%s\033[0m\033[48;5;236m\033[38;5;255m | W/S: Style | A/D: Color | [H]ide | [Q]uit ", 
+                buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos,
+                    " [VinZ] \033[38;5;213;1m[T] 3D (NEW): OFF\033[0m\033[48;5;236m\033[38;5;255m | Style: %02d/%02d - \033[38;5;208;1m%s\033[0m\033[48;5;236m\033[38;5;255m | Palette: %02d/%02d - \033[38;5;45;1m%s\033[0m\033[48;5;236m\033[38;5;255m | W/S: Style | A/D: Color | [H]ide | [Q]uit ",
                     style + 1, current_num_styles, current_style_name,
                     palette + 1, NUM_PALETTES, palette_names[palette]);
             }
-            
+
             // Calculate strictly visible characters for padding
-            int visible_len = snprintf(NULL, 0, " [VinZ] [T] 3D (NEW): %s | Style: %02d/%02d - %s | Palette: %02d/%02d - %s | W/S: Style | A/D: Color | [H]ide | [Q]uit ", 
+            int visible_len = snprintf(NULL, 0, " [VinZ] [T] 3D (NEW): %s | Style: %02d/%02d - %s | Palette: %02d/%02d - %s | W/S: Style | A/D: Color | [H]ide | [Q]uit ",
                 mode_3d ? "ON " : "OFF", style + 1, current_num_styles, current_style_name, palette + 1, NUM_PALETTES, palette_names[palette]);
 
             for (int i = visible_len; i < cols; i++) {
@@ -596,7 +596,7 @@ int main(int argc, char* argv[]) {
         if (write(STDOUT_FILENO, frame_buffer, buf_pos) == -1) {
             break;
         }
-        
+
         usleep(33000);
     }
 
@@ -606,3 +606,4 @@ int main(int argc, char* argv[]) {
 
     return 0;
 }
+
