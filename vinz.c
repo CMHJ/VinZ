@@ -17,6 +17,7 @@ volatile int running = 1;
 float speed_multiplier = 1.0f;
 int palette = 0;
 int style = 0;
+float randomise_period = 0.0f;
 int mode_3d = 0;
 int ui_visible = 1;
 
@@ -45,15 +46,16 @@ void print_help(const char* prog_name) {
     printf("Vinz - A high-detail terminal art renderer\n\n");
     printf("Usage: %s [OPTIONS]\n", prog_name);
     printf("Options:\n");
-    printf("  -s, --speed <float>    Animation speed multiplier (default: 1.0)\n");
-    printf("  -p, --palette <int>    Starting color palette (0-19)\n");
-    printf("  -m, --style <int>      Starting style mode (0-9)\n");
-    printf("  -h, --help             Show this help message\n\n");
+    printf("  -s, --speed <float>     Animation speed multiplier (default: 1.0)\n");
+    printf("  -p, --palette <int>     Starting color palette (0-19)\n");
+    printf("  -m, --style <int>       Starting style mode (0-9)\n");
+    printf("  -r, --randomise <float> Time in seconds to randomise palette and style (default: off)\n");
+    printf("  -h, --help              Show this help message\n\n");
     printf("Controls:\n");
-    printf("  A/D or Left/Right      : Change Palette (Color)\n");
-    printf("  W/S or Up/Down         : Change Style (Pattern)\n");
-    printf("  H                      : Toggle UI\n");
-    printf("  Q or Ctrl+C            : Quit\n");
+    printf("  A/D or Left/Right       : Change Palette (Color)\n");
+    printf("  W/S or Up/Down          : Change Style (Pattern)\n");
+    printf("  H                       : Toggle UI\n");
+    printf("  Q or Ctrl+C             : Quit\n");
 }
 
 void handle_sigint(int sig) {
@@ -411,17 +413,19 @@ int main(int argc, char* argv[]) {
         {"speed",   required_argument, 0, 's'},
         {"palette", required_argument, 0, 'p'},
         {"style",   required_argument, 0, 'm'},
+        {"randomise", required_argument, 0, 'r'},
         {"help",    no_argument,       0, 'h'},
         {0, 0, 0, 0}
     };
 
     int opt;
     int option_index = 0;
-    while ((opt = getopt_long(argc, argv, "s:p:m:h", long_options, &option_index)) != -1) {
+    while ((opt = getopt_long(argc, argv, "s:p:m:r:h", long_options, &option_index)) != -1) {
         switch (opt) {
             case 's': speed_multiplier = atof(optarg); break;
             case 'p': palette = atoi(optarg) % NUM_PALETTES; break;
             case 'm': style = atoi(optarg) % NUM_STYLES_2D; break;
+            case 'r': randomise_period = fabsf(strtof(optarg, NULL)); break;
             case 'h': print_help(argv[0]); return 0;
             default: print_help(argv[0]); return 1;
         }
@@ -437,6 +441,7 @@ int main(int argc, char* argv[]) {
 
     struct winsize w;
     double start_time = get_time();
+    double last_randomise_time = start_time;
 
     size_t buf_size = 4 * 1024 * 1024;
     char* frame_buffer = malloc(buf_size);
@@ -495,8 +500,27 @@ int main(int argc, char* argv[]) {
             continue;
         }
 
-        double t = get_time() - start_time;
+        double current_time = get_time();
+        double t = current_time - start_time;
         int buf_pos = 0;
+
+        // Randomise the palette and style
+        if (current_time - last_randomise_time > randomise_period) {
+            palette = rand() % NUM_PALETTES;
+
+            int new_style = rand() % (NUM_STYLES_2D + NUM_STYLES_3D);
+
+            if (new_style >= NUM_STYLES_2D) {
+                mode_3d = 1;
+                style = new_style - NUM_STYLES_2D;
+            }
+            else {
+                mode_3d = 0;
+                style = new_style;
+            }
+
+            last_randomise_time = current_time;
+        }
 
         buf_pos += snprintf(frame_buffer + buf_pos, buf_size - buf_pos, "\033[H");
 
